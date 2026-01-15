@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life Transformation Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #e8e8e8;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #888;
+            font-size: 1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+        }
+
+        /* Calendar Styles */
+        .calendar-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 20px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-header h2 {
+            font-size: 1.3rem;
+            color: #fff;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 10px;
+        }
+
+        .calendar-nav button {
+            background: rgba(0, 217, 255, 0.2);
+            border: none;
+            color: #00d9ff;
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .calendar-nav button:hover {
+            background: rgba(0, 217, 255, 0.4);
+        }
+
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .calendar-weekdays span {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #888;
+            padding: 5px;
+        }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            position: relative;
+            background: rgba(255,255,255,0.03);
+        }
+
+        .calendar-day:hover {
+            background: rgba(0, 217, 255, 0.2);
+        }
+
+        .calendar-day.other-month {
+            color: #444;
+        }
+
+        .calendar-day.today {
+            border: 2px solid #00d9ff;
+        }
+
+        .calendar-day.selected {
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            color: #1a1a2e;
+            font-weight: bold;
+        }
+
+        .calendar-day.has-entry::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            width: 6px;
+            height: 6px;
+            background: #00ff88;
+            border-radius: 50%;
+        }
+
+        .calendar-day.selected.has-entry::after {
+            background: #1a1a2e;
+        }
+
+        /* Day View Styles */
+        .day-view {
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 30px;
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .day-header h2 {
+            font-size: 1.8rem;
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            border: none;
+            color: #1a1a2e;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 217, 255, 0.3);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #888;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .tab:hover {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        .tab.active {
+            background: rgba(0, 217, 255, 0.2);
+            border-color: #00d9ff;
+            color: #00d9ff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Form Styles */
+        .section-card {
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section-card h3 {
+            color: #00d9ff;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-card h3 .time {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .question-group {
+            margin-bottom: 20px;
+        }
+
+        .question-group label {
+            display: block;
+            color: #ccc;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .question-group textarea,
+        .question-group input[type="text"] {
+            width: 100%;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 12px;
+            color: #fff;
+            font-size: 0.95rem;
+            resize: vertical;
+            min-height: 80px;
+            transition: all 0.3s;
+        }
+
+        .question-group textarea:focus,
+        .question-group input[type="text"]:focus {
+            outline: none;
+            border-color: #00d9ff;
+            box-shadow: 0 0 10px rgba(0, 217, 255, 0.2);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #00ff88;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        /* Game Components Styles */
+        .game-component {
+            border-left: 3px solid #00d9ff;
+            padding-left: 15px;
+        }
+
+        .game-role {
+            background: rgba(0, 217, 255, 0.1);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: #00d9ff;
+            margin-bottom: 10px;
+        }
+
+        /* Stats Section */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-card .label {
+            color: #888;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #888;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            color: #1a1a2e;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-weight: bold;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .calendar-section {
+                position: static;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 217, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 217, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Life Transformation Tracker</h1>
+            <p>Track daily practices for breaking old patterns and building toward your vision</p>
+        </header>
+
+        <div class="main-content">
+            <aside class="calendar-section">
+                <div class="calendar-header">
+                    <h2 id="currentMonth">January 2026</h2>
+                    <div class="calendar-nav">
+                        <button id="prevMonth">&lt;</button>
+                        <button id="todayBtn">Today</button>
+                        <button id="nextMonth">&gt;</button>
+                    </div>
+                </div>
+                <div class="calendar-weekdays">
+                    <span>Sun</span>
+                    <span>Mon</span>
+                    <span>Tue</span>
+                    <span>Wed</span>
+                    <span>Thu</span>
+                    <span>Fri</span>
+                    <span>Sat</span>
+                </div>
+                <div class="calendar-days" id="calendarDays"></div>
+
+                <div class="stats-bar" style="margin-top: 25px;">
+                    <div class="stat-card">
+                        <div class="number" id="totalEntries">0</div>
+                        <div class="label">Total Entries</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number" id="currentStreak">0</div>
+                        <div class="label">Day Streak</div>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="day-view">
+                <div class="day-header">
+                    <h2 id="selectedDate">Select a Day</h2>
+                    <button class="save-btn" id="saveBtn">Save Entry</button>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab active" data-tab="execution">Daily Execution</button>
+                    <button class="tab" data-tab="reminders">Daily Reminders</button>
+                    <button class="tab" data-tab="evening">Evening Synthesis</button>
+                    <button class="tab" data-tab="game">Game Components</button>
+                </div>
+
+                <!-- Daily Execution Tab -->
+                <div class="tab-content active" id="execution">
+                    <div class="section-card">
+                        <h3><span class="time">Morning</span> Review Vision</h3>
+                        <div class="question-group">
+                            <label>Review your anti-vision and vision. Let it sink in. Feel the stakes.</label>
+                            <textarea id="exec_morning_review" placeholder="Notes from reviewing your vision..."></textarea>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="exec_morning_review_done">
+                                <label for="exec_morning_review_done">Completed</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <h3><span class="time">Morning</span> Timeblock Actions</h3>
+                        <div class="question-group">
+                            <label>Timeblock your 2-3 daily lever actions. The person you're becoming would simply do these.</label>
+                            <textarea id="exec_timeblock" placeholder="Your timeblocked actions for today..."></textarea>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="exec_timeblock_done">
+                                <label for="exec_timeblock_done">Completed</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <h3><span class="time">Throughout Day</span> Reminder Responses</h3>
+                        <div class="question-group">
+                            <label>Did you respond to all scheduled reminders? Any key insights?</label>
+                            <textarea id="exec_reminders" placeholder="Summary of reminder responses..."></textarea>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="exec_reminders_done">
+                                <label for="exec_reminders_done">Completed</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <h3><span class="time">Evening</span> Daily Reflection</h3>
+                        <div class="question-group">
+                            <label>Which moments felt alive? Which felt dead? Did you move toward or away from your vision?</label>
+                            <textarea id="exec_evening" placeholder="Your evening reflection..."></textarea>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="exec_evening_done">
+                                <label for="exec_evening_done">Completed</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Reminders Tab -->
+                <div class="tab-content" id="reminders">
+                    <div class="section-card">
+                        <h3><span class="time">11:30 AM</span> Morning Check-In</h3>
+                        <div class="question-group">
+                            <label>What am I avoiding right now by doing what I'm doing?</label>
+                            <textarea id="reminder_1130_q1" placeholder="Reflect on what you might be avoiding..."></textarea>
+                        </div>
+                        <div class="question-group">
+                            <label>If someone filmed the last two hours, what would they conclude I want from my life?</label>
+                            <textarea id="reminder_1130_q2" placeholder="What does your behavior reveal..."></textarea>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="reminder_1130_done">
+                            <label for="reminder_1130_done">Completed</label>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <h3><span class="time">5:30 PM</span> Afternoon Check-In</h3>
+                        <div class="question-group">
+                            <label>Am I moving toward the life I hate or the life I want?</label>
+                            <textarea id="reminder_1730_q1" placeholder="Assess your direction..."></textarea>
+                        </div>
+                        <div class="question-group">
+                            <label>What's the most important thing I'm pretending isn't important?</label>
+                            <textarea id="reminder_1730_q2" placeholder="What are you ignoring..."></textarea>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="reminder_1730_done">
+                            <label for="reminder_1730_done">Completed</label>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <h3><span class="time">9:30 PM</span> Evening Check-In</h3>
+                        <div class="question-group">
+                            <label>What did I do today out of identity protection rather than genuine desire?</label>
+                            <textarea id="reminder_2130_q1" placeholder="Reflect on identity-driven actions..."></textarea>
+                        </div>
+                        <div class="question-group">
+                            <label>When did I feel most alive today? When did I feel most dead?</label>
+                            <textarea id="reminder_2130_q2" placeholder="Describe moments of aliveness and deadness..."></textarea>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="reminder_2130_done">
+                            <label for="reminder_2130_done">Completed</label>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <h3>Bonus Contemplations</h3>
+                        <div class="question-group">
+                            <label>What would change if I stopped needing people to see me as [my identity]?</label>
+                            <textarea id="bonus_1" placeholder="Explore identity freedom..."></textarea>
+                        </div>
+                        <div class="question-group">
+                            <label>Where in my life am I trading aliveness for safety?</label>
+                            <textarea id="bonus_2" placeholder="Identify safety-aliveness tradeoffs..."></textarea>
+                        </div>
+                        <div class="question-group">
+                            <label>What's the smallest version of the person I want to become that I could be tomorrow?</label>
+                            <textarea id="bonus_3" placeholder="Define your minimum viable self..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Evening Synthesis Tab -->
+                <div class="tab-content" id="evening">
+                    <div class="section-card">
+                        <h3>Core Insights</h3>
+                        <div class="question-group">
+                            <label>After today, what feels most true about why you've been stuck?</label>
+                            <textarea id="evening_stuck" placeholder="What insight emerged..."></textarea>
+                        </div>
+                        <div class="question-group">
+                            <label>What is the actual enemy? (Not circumstances or people - the internal pattern or belief running the show)</label>
+                            <textarea id="evening_enemy" placeholder="Identify the real enemy..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <h3>Anti-Vision Compression</h3>
+                        <div class="question-group">
+                            <label>Write a single sentence that captures what you refuse to let your life become. (Should make you feel something)</label>
+                            <textarea id="evening_antivision" placeholder="Your anti-vision sentence..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <h3>Vision MVP</h3>
+                        <div class="question-group">
+                            <label>Write a single sentence capturing what you're building toward. (Knowing it will evolve)</label>
+                            <textarea id="evening_vision" placeholder="Your vision sentence..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <h3>Goals as Lenses</h3>
+                        <div class="question-group">
+                            <label>One-Year Lens: What would have to be true in one year to know you've broken the old pattern?</label>
+                            <textarea id="evening_1year" placeholder="One concrete thing..."></textarea>
+                        </div>
+                        <div class="question-group">
+                            <label>One-Month Lens: What would have to be true in one month for the one-year lens to remain possible?</label>
+                            <textarea id="evening_1month" placeholder="Monthly milestone..."></textarea>
+                        </div>
+                        <div class="question-group">
+                            <label>Daily Lens: What are 2-3 actions you can timeblock tomorrow that the person you're becoming would simply do?</label>
+                            <textarea id="evening_daily" placeholder="Tomorrow's actions..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Components Tab -->
+                <div class="tab-content" id="game">
+                    <p style="color: #888; margin-bottom: 20px;">These 6 components form your personal game world. Update them as your understanding evolves.</p>
+
+                    <div class="section-card game-component">
+                        <h3>Anti-Vision</h3>
+                        <div class="game-role">Game Role: What's at stake. What happens if you lose or give up.</div>
+                        <div class="question-group">
+                            <label>What is the bane of my existence, or the life I never want to experience again?</label>
+                            <textarea id="game_antivision" placeholder="Your anti-vision..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="section-card game-component">
+                        <h3>Vision</h3>
+                        <div class="game-role">Game Role: How you win. At least until the game evolves.</div>
+                        <div class="question-group">
+                            <label>What is the ideal life that I think I want and can improve as I work toward it?</label>
+                            <textarea id="game_vision" placeholder="Your vision..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="section-card game-component">
+                        <h3>1-Year Goal</h3>
+                        <div class="game-role">Game Role: The mission. Your sole priority in life.</div>
+                        <div class="question-group">
+                            <label>What will my life look like in 1 year, and is that closer to the life I want?</label>
+                            <textarea id="game_1year" placeholder="Your 1-year goal..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="section-card game-component">
+                        <h3>1-Month Project</h3>
+                        <div class="game-role">Game Role: The boss fight. How you gain XP and acquire loot.</div>
+                        <div class="question-group">
+                            <label>What do I need to learn? What skills? What can I build to move closer to the 1-year goal?</label>
+                            <textarea id="game_1month" placeholder="Your current project..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="section-card game-component">
+                        <h3>Daily Levers</h3>
+                        <div class="game-role">Game Role: The quests. The daily process that unlocks new opportunities.</div>
+                        <div class="question-group">
+                            <label>What are the priority, needle-moving tasks that bring my project closer to completion?</label>
+                            <textarea id="game_daily" placeholder="Your daily levers..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="section-card game-component">
+                        <h3>Constraints</h3>
+                        <div class="game-role">Game Role: The rules. The limitations that encourage creativity.</div>
+                        <div class="question-group">
+                            <label>What am I not willing to sacrifice to achieve my vision from the ground up?</label>
+                            <textarea id="game_constraints" placeholder="Your non-negotiables..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Entry saved successfully!</div>
+
+    <script>
+        // State
+        let currentDate = new Date();
+        let selectedDate = new Date();
+        let entries = JSON.parse(localStorage.getItem('lifeTrackerEntries') || '{}');
+
+        // Elements
+        const calendarDays = document.getElementById('calendarDays');
+        const currentMonth = document.getElementById('currentMonth');
+        const selectedDateEl = document.getElementById('selectedDate');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const saveBtn = document.getElementById('saveBtn');
+        const toast = document.getElementById('toast');
+
+        // Form field IDs
+        const formFields = [
+            'reminder_1130_q1', 'reminder_1130_q2', 'reminder_1130_done',
+            'reminder_1730_q1', 'reminder_1730_q2', 'reminder_1730_done',
+            'reminder_2130_q1', 'reminder_2130_q2', 'reminder_2130_done',
+            'bonus_1', 'bonus_2', 'bonus_3',
+            'evening_stuck', 'evening_enemy', 'evening_antivision', 'evening_vision',
+            'evening_1year', 'evening_1month', 'evening_daily',
+            'exec_morning_review', 'exec_morning_review_done',
+            'exec_timeblock', 'exec_timeblock_done',
+            'exec_reminders', 'exec_reminders_done',
+            'exec_evening', 'exec_evening_done',
+            'game_antivision', 'game_vision', 'game_1year', 'game_1month', 'game_daily', 'game_constraints'
+        ];
+
+        // Helper functions
+        function formatDateKey(date) {
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatDisplayDate(date) {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+
+        function getMonthName(date) {
+            const options = { month: 'long', year: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+
+        // Calendar rendering
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            currentMonth.textContent = getMonthName(currentDate);
+
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const startingDay = firstDay.getDay();
+            const totalDays = lastDay.getDate();
+
+            const prevMonthLastDay = new Date(year, month, 0).getDate();
+
+            calendarDays.innerHTML = '';
+
+            // Previous month days
+            for (let i = startingDay - 1; i >= 0; i--) {
+                const day = prevMonthLastDay - i;
+                const dayEl = createDayElement(day, true, new Date(year, month - 1, day));
+                calendarDays.appendChild(dayEl);
+            }
+
+            // Current month days
+            for (let i = 1; i <= totalDays; i++) {
+                const date = new Date(year, month, i);
+                const dayEl = createDayElement(i, false, date);
+                calendarDays.appendChild(dayEl);
+            }
+
+            // Next month days
+            const remainingDays = 42 - (startingDay + totalDays);
+            for (let i = 1; i <= remainingDays; i++) {
+                const dayEl = createDayElement(i, true, new Date(year, month + 1, i));
+                calendarDays.appendChild(dayEl);
+            }
+
+            updateStats();
+        }
+
+        function createDayElement(day, isOtherMonth, date) {
+            const dayEl = document.createElement('div');
+            dayEl.className = 'calendar-day';
+            dayEl.textContent = day;
+
+            if (isOtherMonth) {
+                dayEl.classList.add('other-month');
+            }
+
+            const today = new Date();
+            if (date.toDateString() === today.toDateString()) {
+                dayEl.classList.add('today');
+            }
+
+            if (date.toDateString() === selectedDate.toDateString()) {
+                dayEl.classList.add('selected');
+            }
+
+            const dateKey = formatDateKey(date);
+            if (entries[dateKey] && hasContent(entries[dateKey])) {
+                dayEl.classList.add('has-entry');
+            }
+
+            dayEl.addEventListener('click', () => selectDate(date));
+
+            return dayEl;
+        }
+
+        function hasContent(entry) {
+            return Object.values(entry).some(value => {
+                if (typeof value === 'string') return value.trim() !== '';
+                if (typeof value === 'boolean') return value === true;
+                return false;
+            });
+        }
+
+        function selectDate(date) {
+            selectedDate = date;
+            selectedDateEl.textContent = formatDisplayDate(date);
+            loadEntry(date);
+            renderCalendar();
+        }
+
+        // Data management
+        function loadEntry(date) {
+            const dateKey = formatDateKey(date);
+            const entry = entries[dateKey] || {};
+
+            formFields.forEach(fieldId => {
+                const el = document.getElementById(fieldId);
+                if (el) {
+                    if (el.type === 'checkbox') {
+                        el.checked = entry[fieldId] || false;
+                    } else {
+                        el.value = entry[fieldId] || '';
+                    }
+                }
+            });
+        }
+
+        function saveEntry() {
+            const dateKey = formatDateKey(selectedDate);
+            const entry = {};
+
+            formFields.forEach(fieldId => {
+                const el = document.getElementById(fieldId);
+                if (el) {
+                    if (el.type === 'checkbox') {
+                        entry[fieldId] = el.checked;
+                    } else {
+                        entry[fieldId] = el.value;
+                    }
+                }
+            });
+
+            entries[dateKey] = entry;
+            localStorage.setItem('lifeTrackerEntries', JSON.stringify(entries));
+
+            showToast('Entry saved successfully!');
+            renderCalendar();
+        }
+
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function updateStats() {
+            const totalEntries = Object.keys(entries).filter(key => hasContent(entries[key])).length;
+            document.getElementById('totalEntries').textContent = totalEntries;
+
+            // Calculate streak
+            let streak = 0;
+            let checkDate = new Date();
+
+            while (true) {
+                const dateKey = formatDateKey(checkDate);
+                if (entries[dateKey] && hasContent(entries[dateKey])) {
+                    streak++;
+                    checkDate.setDate(checkDate.getDate() - 1);
+                } else {
+                    break;
+                }
+            }
+
+            document.getElementById('currentStreak').textContent = streak;
+        }
+
+        // Tab switching
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Navigation
+        document.getElementById('prevMonth').addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        });
+
+        document.getElementById('nextMonth').addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        });
+
+        document.getElementById('todayBtn').addEventListener('click', () => {
+            currentDate = new Date();
+            selectDate(new Date());
+        });
+
+        // Save
+        saveBtn.addEventListener('click', saveEntry);
+
+        // Keyboard shortcut for save
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                saveEntry();
+            }
+        });
+
+        // Initialize
+        selectDate(new Date());
+        renderCalendar();
+    </script>
+</body>
+</html>
